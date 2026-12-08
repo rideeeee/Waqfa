@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waqfa — Catatan Sholat 5 Waktu Offline</title>
+  <meta name="description" content="Catat sholat 5 waktu, pantau progres & streak harian, ikuti quest kebaikan, dan dapatkan pengingat adzan secara offline." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Paper & ink */
+      --paper: #ECE7DC;
+      --paper-soft: #F4F0E7;
+      --paper-deep: #E2DBC9;
+      --ink: #1C2826;
+      --muted: #5A6961;
+      /* Accent */
+      --forest: #2B4234;
+      --forest-deep: #1D2E24;
+      --sage: #A3C9A8;
+      /* Rules */
+      --rule: rgba(28, 40, 38, 0.16);
+      --rule-strong: rgba(28, 40, 38, 0.34);
+      /* Type scale */
+      --step--1: 0.82rem;
+      --step-0: 1rem;
+      --step-1: 1.18rem;
+      --step-2: 1.45rem;
+      --step-3: 1.95rem;
+      --step-4: 2.6rem;
+      --step-5: 3.45rem;
+      /* Spacing rhythm */
+      --space-xs: 8px;
+      --space-sm: 14px;
+      --space-md: 24px;
+      --space-lg: 48px;
+      --space-xl: 88px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      /* subtle paper grain */
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(43,66,52,0.03) 0, transparent 40%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.16 0 0 0 0 0.15 0 0 0 0.06 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .serif { font-family: 'Fraunces', Georgia, serif; }
+
+    /* Masthead */
+    header { border-bottom: 1px solid var(--rule); }
+
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand img {
+      width: 34px; height: 34px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--rule);
+    }
+
+    .brand-name {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .masthead-meta {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: var(--step--1);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .masthead-meta a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid var(--rule-strong);
+      padding-bottom: 1px;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .masthead-meta a:hover { color: var(--forest); border-color: var(--forest); }
+
+    /* Hero — asymmetric, with deliberate overlap */
+    .hero {
+      padding: var(--space-xl) 0 var(--space-lg);
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: var(--space-lg);
+      align-items: start;
+      position: relative;
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--step--1);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--forest);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 24px; height: 1px;
+      background: var(--forest);
+    }
+
+    h1 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: clamp(2.4rem, 5vw, var(--step-5));
+      line-height: 1.04;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+    h1 em {
+      font-style: italic;
+      font-weight: 500;
+      color: var(--forest);
+      position: relative;
+    }
+    h1 em::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0.05em;
+      height: 0.12em;
+      background: var(--sage);
+      z-index: -1;
+    }
+
+    .hero-lead {
+      font-size: var(--step-1);
+      color: var(--muted);
+      max-width: 48ch;
+      margin-bottom: 32px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--forest);
+      color: #F7F4ED;
+      text-decoration: none;
+      padding: 15px 24px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      border: 1px solid var(--forest-deep);
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+    .btn-download:hover { background: var(--forest-deep); transform: translateY(-2px); }
+    .btn-download:focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
+
+    .btn-guide {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      text-decoration: none;
+      padding: 14px 18px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--rule-strong);
+      background: transparent;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-guide:hover { background: var(--paper-soft); border-color: var(--ink); }
+    .btn-guide:focus-visible { outline: 2px solid var(--forest); outline-offset: 3px; }
+
+    /* Spec strip — denser, mono */
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--rule);
+      padding-top: 14px;
+      gap: 12px;
+    }
+    .spec-item dt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--step--1);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .spec-item dd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Ledger preview — offset upward for overlap */
+    .ledger {
+      background: var(--forest);
+      color: #F4F0E7;
+      border: 1px solid var(--forest-deep);
+      border-radius: 4px;
+      padding: 22px;
+      transform: translateY(-12px);
+      position: relative;
+    }
+    .ledger::before {
+      content: "CONTOH HARI INI";
+      position: absolute;
+      top: -10px; left: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      background: var(--paper);
+      color: var(--forest);
+      padding: 2px 8px;
+      border: 1px solid var(--rule-strong);
+    }
+
+    .ledger-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(244,240,231,0.16);
+    }
+    .ledger-brand { display: flex; align-items: center; gap: 12px; }
+    .ledger-brand img {
+      width: 40px; height: 40px;
+      border-radius: 4px;
+      border: 1px solid rgba(244,240,231,0.25);
+    }
+    .ledger-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .ledger-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--sage);
+      letter-spacing: 0.04em;
+    }
+    .ledger-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--sage);
+      border: 1px solid rgba(163,201,168,0.35);
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+
+    .prayer-table { list-style: none; }
+    .prayer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 6px;
+      border-bottom: 1px solid rgba(244,240,231,0.12);
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.14s ease, padding-left 0.14s ease;
+    }
+    .prayer-row:last-child { border-bottom: none; }
+    .prayer-row:hover { background: rgba(255,255,255,0.05); padding-left: 10px; }
+    .prayer-row:focus-visible { outline: 2px solid var(--sage); outline-offset: -2px; }
+
+    .prayer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .prayer-check {
+      width: 18px; height: 18px;
+      border-radius: 3px;
+      border: 1.5px solid rgba(244,240,231,0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: transparent;
+      transition: all 0.14s ease;
+    }
+    .prayer-row.done .prayer-check {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: var(--forest-deep);
+    }
+    .prayer-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      color: rgba(244,240,231,0.85);
+    }
+
+    .ledger-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(244,240,231,0.16);
+      font-size: 0.76rem;
+      color: rgba(244,240,231,0.7);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Editorial sections — varied rhythm */
+    .editorial-section {
+      padding: var(--space-xl) 0 var(--space-lg);
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 0.34fr 0.66fr;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .editorial-section.tight { padding: var(--space-lg) 0; }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: var(--step--1);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--forest);
+      margin-bottom: 10px;
+    }
+    .section-heading {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: var(--step-3);
+      line-height: 1.12;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .section-note { font-size: 0.94rem; color: var(--muted); }
+
+    /* Ruled list */
+    .ruled-list { border-top: 1px solid var(--rule-strong); }
+    .ruled-item {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 16px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: baseline;
+      transition: padding-left 0.16s ease;
+    }
+    .ruled-item:hover { padding-left: 6px; }
+    .item-index {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--forest);
+    }
+    .ruled-item h3 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+    .ruled-item p {
+      font-size: 0.93rem;
+      color: var(--muted);
+      max-width: 58ch;
+    }
+
+    /* Install */
+    .install-list { border-top: 1px solid var(--rule-strong); }
+    .install-step {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 16px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: baseline;
+    }
+    .install-step h3 { font-size: 1.02rem; font-weight: 700; margin-bottom: 6px; }
+    .install-step p { font-size: 0.92rem; color: var(--muted); }
+
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85em;
+      background: var(--paper-soft);
+      border: 1px solid var(--rule);
+      padding: 1px 6px;
+      border-radius: 3px;
+      color: var(--ink);
+    }
+
+    /* Bottom CTA — split with rule */
+    .bottom-cta {
+      padding: var(--space-xl) 0 var(--space-lg);
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      border-top: 2px solid var(--ink);
+    }
+    .bottom-cta h2 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: var(--step-3);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .bottom-cta p { color: var(--muted); font-size: 0.94rem; }
+
+    footer {
+      border-top: 1px solid var(--rule);
+      padding: 24px 0 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Coordinated entrance — one moment, staggered ledger rows */
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .ledger { animation: riseIn 0.5s ease-out both; }
+    .prayer-row { opacity: 0; animation: riseIn 0.4s ease-out forwards; }
+    .prayer-row:nth-child(1) { animation-delay: 0.12s; }
+    .prayer-row:nth-child(2) { animation-delay: 0.18s; }
+    .prayer-row:nth-child(3) { animation-delay: 0.24s; }
+    .prayer-row:nth-child(4) { animation-delay: 0.30s; }
+    .prayer-row:nth-child(5) { animation-delay: 0.36s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ledger, .prayer-row { animation: none; opacity: 1; }
+    }
+
+    @media (max-width: 860px) {
+      .hero, .editorial-section { grid-template-columns: 1fr; gap: 32px; padding: var(--space-lg) 0; }
+      .ledger { transform: none; }
+      .spec-strip { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+    @media (max-width: 520px) {
+      .masthead-meta .hide-mobile { display: none; }
+      .spec-strip { grid-template-columns: 1fr; gap: 10px; }
+      .ruled-item, .install-step { grid-template-columns: 38px 1fr; gap: 10px; }
+    }
+
+    :focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container masthead">
+      <a class="brand" href="#">
+        <img src="logo.png" alt="Logo Waqfa" />
+        <span class="brand-name">Waqfa</span>
+      </a>
+      <div class="masthead-meta mono">
+        <span class="hide-mobile">Offline · Android 5.0+</span>
+        <span>v1.0.0</span>
+        <a href="#cara-instal">Cara Instal</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Pencatat Sholat Offline</div>
+        <h1>Jaga sholat lima waktu, <em>tanpa</em> gangguan iklan atau akun.</h1>
+        <p class="hero-lead">
+          Waqfa membantu Anda mencatat sholat harian dengan satu ketukan, memantau streak dan kalender progres, menyelesaikan quest kebaikan, serta menerima pengingat adzan langsung di perangkat.
+        </p>
+
+        <div class="cta-row">
+          <a class="btn-download" href="downloads/Waqfa.apk" download="Waqfa.apk">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Download Waqfa.apk
+          </a>
+          <a class="btn-guide" href="#cara-instal">Panduan Instal APK</a>
+        </div>
+
+        <dl class="spec-strip">
+          <div class="spec-item">
+            <dt>Ukuran Berkas</dt>
+            <dd>56,7 MB</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Kompatibilitas</dt>
+            <dd>Android 5.0+</dd>
+          </div>
+          <div class="spec-item">
+            <dt>Penyimpanan</dt>
+            <dd>100% Lokal</dd>
+          </div>
+        </dl>
+      </div>
+
+      <aside class="ledger" aria-label="Simulasi Catatan Sholat Harian">
+        <div class="ledger-top">
+          <div class="ledger-brand">
+            <img src="logo.png" alt="Ikon Aplikasi Waqfa" />
+            <div>
+              <div class="ledger-title">Sholat 5 Waktu</div>
+              <div class="ledger-sub">Adzan &amp; Pengingat 1 Jam</div>
+            </div>
+          </div>
+          <span class="ledger-count" id="ledgerCount">3/5</span>
+        </div>
+
+        <ul class="prayer-table" id="prayerTable">
+          <li class="prayer-row done" data-prayer="Subuh" tabindex="0">
+            <span class="prayer-left"><span class="prayer-check">✓</span>Subuh</span>
+            <span class="prayer-time">04:38</span>
+          </li>
+          <li class="prayer-row done" data-prayer="Dzuhur" tabindex="0">
+            <span class="prayer-left"><span class="prayer-check">✓</span>Dzuhur</span>
+            <span class="prayer-time">11:54</span>
+          </li>
+          <li class="prayer-row done" data-prayer="Ashar" tabindex="0">
+            <span class="prayer-left"><span class="prayer-check">✓</span>Ashar</span>
+            <span class="prayer-time">15:12</span>
+          </li>
+          <li class="prayer-row" data-prayer="Maghrib" tabindex="0">
+            <span class="prayer-left"><span class="prayer-check">✓</span>Maghrib</span>
+            <span class="prayer-time">17:55</span>
+          </li>
+          <li class="prayer-row" data-prayer="Isya" tabindex="0">
+            <span class="prayer-left"><span class="prayer-check">✓</span>Isya</span>
+            <span class="prayer-time">19:04</span>
+          </li>
+        </ul>
+
+        <div class="ledger-foot mono">
+          <span>Ketuk baris untuk coba</span>
+          <span>WITA · Offline</span>
+        </div>
+      </aside>
+    </section>
+
+    <section class="editorial-section">
+      <div>
+        <div class="section-label">01 / Kemampuan</div>
+        <h2 class="section-heading">Dirancang tenang untuk rutinitas harian.</h2>
+        <p class="section-note">Fokus pada hal inti yang benar-benar membantu menjaga konsistensi sholat, tanpa fitur berisik.</p>
+      </div>
+
+      <div class="ruled-list">
+        <article class="ruled-item">
+          <div class="item-index">01</div>
+          <div>
+            <h3>Notifikasi Adzan &amp; Pengingat Tiap Jam</h3>
+            <p>Saat waktu sholat tiba, aplikasi memutar suara adzan atau suara notifikasi pilihan dari perangkat Anda. Jika sholat belum dicentang, pengingat dikirim setiap 1 jam hingga sholat dikerjakan atau masuk waktu berikutnya.</p>
+          </div>
+        </article>
+        <article class="ruled-item">
+          <div class="item-index">02</div>
+          <div>
+            <h3>Kalender Progres, Streak &amp; Mode Haid</h3>
+            <p>Tinjau catatan mingguan dan kalender bulanan dengan jelas. Mode Haid menandai hari terkait di kalender, menjeda pencatatan, dan menghentikan notifikasi secara otomatis.</p>
+          </div>
+        </article>
+        <article class="ruled-item">
+          <div class="item-index">03</div>
+          <div>
+            <h3>Privat &amp; Sepenuhnya Offline</h3>
+            <p>Tidak memerlukan pendaftaran akun maupun koneksi internet. Seluruh catatan ibadah tersimpan aman di basis data lokal ponsel Anda.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="editorial-section" id="cara-instal">
+      <div>
+        <div class="section-label">02 / Instalasi</div>
+        <h2 class="section-heading">Tiga langkah memasang berkas APK.</h2>
+        <p class="section-note">Karena belum didistribusikan melalui Play Store, pemasangan dilakukan langsung dari berkas <code>Waqfa.apk</code>.</p>
+      </div>
+
+      <div class="install-list">
+        <div class="install-step">
+          <div class="item-index">01</div>
+          <div>
+            <h3>Unduh Berkas APK</h3>
+            <p>Tekan tombol <strong>Download Waqfa.apk</strong> di bagian atas halaman dan tunggu hingga berkas <code>56,7 MB</code> selesai diunduh.</p>
+          </div>
+        </div>
+        <div class="install-step">
+          <div class="item-index">02</div>
+          <div>
+            <h3>Izinkan Pemasangan dari Sumber Ini</h3>
+            <p>Buka <code>Waqfa.apk</code> dari notifikasi unduhan atau File Manager, lalu aktifkan izin instalasi aplikasi untuk browser/File Manager jika diminta Android.</p>
+          </div>
+        </div>
+        <div class="install-step">
+          <div class="item-index">03</div>
+          <div>
+            <h3>Aktifkan Izin Notifikasi</h3>
+            <p>Buka Waqfa setelah terpasang dan izinkan notifikasi agar pengingat waktu sholat dapat berjalan tepat waktu di perangkat Anda.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bottom-cta">
+      <div>
+        <h2>Siap mulai mencatat hari ini?</h2>
+        <p>Gratis, tanpa iklan, dan berjalan mulai Android 5.0 (Lollipop).</p>
+      </div>
+      <a class="btn-download" href="downloads/Waqfa.apk" download="Waqfa.apk">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        Download Waqfa.apk
+      </a>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>Waqfa · Aplikasi Absensi Sholat 5 Waktu Offline</span>
+    <span class="mono">v1.0.0 · Waqfa.apk</span>
+  </footer>
+
+  <script>
+    (function () {
+      const rows = document.querySelectorAll('#prayerTable .prayer-row');
+      const countEl = document.getElementById('ledgerCount');
+
+      function updateCount() {
+        const done = document.querySelectorAll('#prayerTable .prayer-row.done').length;
+        countEl.textContent = done + '/' + rows.length;
+      }
+
+      rows.forEach(function (row) {
+        row.addEventListener('click', function () {
+          row.classList.toggle('done');
+          updateCount();
+        });
+        row.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            row.classList.toggle('done');
+            updateCount();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
