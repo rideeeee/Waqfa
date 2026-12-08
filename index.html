@@ -486,26 +486,29 @@
       .spec-strip { grid-template-columns: repeat(3, minmax(0,1fr)); }
     }
     @media (max-width: 520px) {
+      .container { padding: 0 20px; }
       .masthead-meta .hide-mobile { display: none; }
-      .masthead { padding: 14px 0; }
+      .masthead { padding: 16px 0; }
+      .brand img { width: 30px; height: 30px; }
       .brand-name { font-size: 1.15rem; }
       .masthead-meta { gap: 10px; font-size: 0.72rem; }
-      .hero { padding: 32px 0 40px; gap: 28px; }
-      h1 { font-size: 2rem; }
+      .hero { padding: 28px 0 36px; gap: 28px; }
+      h1 { font-size: 2rem; line-height: 1.06; }
       .hero-lead { font-size: 0.95rem; }
-      .cta-row { flex-direction: column; align-items: stretch; }
-      .btn-download, .btn-guide { justify-content: center; width: 100%; }
+      .cta-row { flex-direction: column; align-items: stretch; gap: 10px; }
+      .btn-download, .btn-guide { justify-content: center; width: 100%; padding: 14px 18px; }
       .spec-strip { grid-template-columns: 1fr; gap: 10px; }
       .spec-item { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed var(--rule); padding-bottom: 6px; }
       .spec-item dt { margin-bottom: 0; }
-      .ledger { padding: 18px; transform: none; }
+      .ledger { padding: 18px; transform: none; margin: 0; }
       .prayer-row { min-height: 44px; }
+      .editorial-section { padding: 40px 0 32px; gap: 20px; }
       .ruled-item, .install-step { grid-template-columns: 34px 1fr; gap: 8px; padding: 16px 0; }
       .item-index { font-size: 0.72rem; }
       .section-heading { font-size: 1.5rem; }
-      .bottom-cta { flex-direction: column; align-items: stretch; text-align: center; gap: 20px; }
+      .bottom-cta { flex-direction: column; align-items: stretch; text-align: center; gap: 20px; padding: 40px 0 32px; }
       .bottom-cta .btn-download { width: 100%; justify-content: center; }
-      footer { flex-direction: column; text-align: center; gap: 6px; }
+      footer { flex-direction: column; text-align: center; gap: 6px; padding: 20px 0 32px; }
       .ledger-foot { flex-direction: column; gap: 4px; }
     }
 
