@@ -487,8 +487,32 @@
     }
     @media (max-width: 520px) {
       .masthead-meta .hide-mobile { display: none; }
+      .masthead { padding: 14px 0; }
+      .brand-name { font-size: 1.15rem; }
+      .masthead-meta { gap: 10px; font-size: 0.72rem; }
+      .hero { padding: 32px 0 40px; gap: 28px; }
+      h1 { font-size: 2rem; }
+      .hero-lead { font-size: 0.95rem; }
+      .cta-row { flex-direction: column; align-items: stretch; }
+      .btn-download, .btn-guide { justify-content: center; width: 100%; }
       .spec-strip { grid-template-columns: 1fr; gap: 10px; }
-      .ruled-item, .install-step { grid-template-columns: 38px 1fr; gap: 10px; }
+      .spec-item { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed var(--rule); padding-bottom: 6px; }
+      .spec-item dt { margin-bottom: 0; }
+      .ledger { padding: 18px; transform: none; }
+      .prayer-row { min-height: 44px; }
+      .ruled-item, .install-step { grid-template-columns: 34px 1fr; gap: 8px; padding: 16px 0; }
+      .item-index { font-size: 0.72rem; }
+      .section-heading { font-size: 1.5rem; }
+      .bottom-cta { flex-direction: column; align-items: stretch; text-align: center; gap: 20px; }
+      .bottom-cta .btn-download { width: 100%; justify-content: center; }
+      footer { flex-direction: column; text-align: center; gap: 6px; }
+      .ledger-foot { flex-direction: column; gap: 4px; }
+    }
+
+    @media (max-width: 360px) {
+      .container { padding: 0 16px; }
+      h1 { font-size: 1.7rem; }
+      .section-heading { font-size: 1.35rem; }
     }
 
     :focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
